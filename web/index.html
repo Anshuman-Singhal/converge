@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>converge: a CRDT you can break</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { margin-bottom: 0.2rem; }
+  p.sub { color: #555; margin-top: 0; }
+  .peers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .peer { border: 1px solid #ccc; border-radius: 8px; padding: 0.75rem; }
+  .peer.partitioned { border-color: #c0392b; background: #fdf2f2; }
+  .peer h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+  .doc { min-height: 4rem; white-space: pre-wrap; word-break: break-word; background: #f7f7f7; padding: 0.5rem; border-radius: 4px; }
+  .controls { margin: 1rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  button, input, select { font-size: 0.95rem; padding: 0.4rem 0.6rem; }
+  #status { font-weight: 600; }
+  #status.ok { color: #1e7e34; }
+  #status.bad { color: #c0392b; }
+  #log { background: #111; color: #ddd; padding: 0.75rem; border-radius: 8px; white-space: pre-wrap; max-height: 16rem; overflow: auto; font-size: 0.85rem; }
+  code { background: #eee; padding: 0 0.25rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>converge</h1>
+<p class="sub">Three peers share one document. Edit one peer without syncing, and it diverges on purpose. Hit Sync and watch it converge, even after a partition, a concurrent edit war, or shuffled duplicate delivery.</p>
+
+<div class="peers" id="peers"></div>
+
+<div class="controls">
+  <label>Peer
+    <select id="peerSel">
+      <option value="0">Alice</option>
+      <option value="1">Bob</option>
+      <option value="2">Carol</option>
+    </select>
+  </label>
+  <input id="textIn" placeholder="text to insert" size="22">
+  <button id="appendBtn">Append to peer</button>
+  <button id="syncBtn">Sync all</button>
+  <button id="chaosBtn">Chaos: concurrent edits + shuffled sync</button>
+  <button id="partitionBtn">Partition Carol</button>
+  <button id="resetBtn">Reset</button>
+  <span id="status"></span>
+</div>
+
+<p>How it works: every character is a node in an insertion tree. Document order is a depth-first walk with siblings sorted by Lamport clock, so the text depends only on the set of nodes, never on arrival order. Deletes are tombstones, so text anchored to a deleted character keeps its place. The full explanation is in the README and in <code>src/crdt.mjs</code>.</p>
+
+<pre id="log"></pre>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

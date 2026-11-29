@@ -1,0 +1,1 @@
+{"description":"A from-scratch RGA text CRDT: concurrent editing that converges under reordering, duplication, and partitions.","license":"MIT","name":"converge","scripts":{"demo":"node bin/demo.mjs","start":"node server.js","test":"node --test tests/crdt.test.mjs"},"type":"module","version":"1.0.0"}
