@@ -2,6 +2,8 @@
 
 A collaborative text engine built from scratch: three peers edit the same document concurrently, over an unreliable network, and always end up with the same text. No dependencies, no API keys, no server state. The interesting part is not the editor UI. It is the convergence proof underneath it: reordering, duplication, and partitions cannot break it.
 
+For the full internals (data model, op formats, the ordering rule, a step-by-step run, what the tests do and do not prove, and the known limits), see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## What it does
 
 - **A real CRDT, not a last-write-wins hack.** The core is a replicated growable array (RGA) in `src/crdt.mjs`. Every character is a node in an insertion tree. Document order is a depth-first walk of that tree, with siblings sorted by Lamport clock and site id. Because the order depends only on the set of nodes, never on arrival order, replicas that have seen the same ops render identical text.
@@ -48,6 +50,7 @@ Node.js (ES modules, zero dependencies), `node:test` for tests, plain HTML and C
 
 ```
 converge/
+  ARCHITECTURE.md    # deep dive: data model, convergence argument, limits
   src/crdt.mjs       # the RGA document: nodes, ops, buffering, snapshots
   src/network.mjs    # unreliable-network simulator: partitions, shuffle, duplication
   bin/demo.mjs       # scripted demo with PASS/FAIL checks
