@@ -149,7 +149,7 @@ export class Document {
   // Insert text at a visible position. Returns the ops to broadcast.
   insert(pos, text) {
     const visible = this.visibleNodes();
-    if (pos < 0 || pos > visible.length) {
+    if (!Number.isInteger(pos) || pos < 0 || pos > visible.length) {
       throw new RangeError(`insert position ${pos} out of range for length ${visible.length}`);
     }
     let parent = pos === 0 ? ROOT_ID : visible[pos - 1].id;
@@ -171,7 +171,7 @@ export class Document {
   // Delete a visible range. Returns the ops to broadcast.
   deleteRange(pos, count) {
     const visible = this.visibleNodes();
-    if (pos < 0 || pos + count > visible.length) {
+    if (!Number.isInteger(pos) || !Number.isInteger(count) || pos < 0 || count < 0 || pos + count > visible.length) {
       throw new RangeError(`delete range ${pos}..${pos + count} out of range for length ${visible.length}`);
     }
     const ops = [];

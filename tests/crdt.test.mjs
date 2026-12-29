@@ -177,3 +177,12 @@ describe("network simulation", () => {
     void net;
   });
 });
+
+it("negative or fractional delete counts do not delete by slice wraparound", () => {
+  const doc = new Document("a");
+  doc.insert(0, "hello");
+  assert.throws(() => doc.deleteRange(0, -1), RangeError);
+  assert.throws(() => doc.deleteRange(0, 1.5), RangeError);
+  assert.throws(() => doc.insert(1.5, "x"), RangeError);
+  assert.equal(doc.toString(), "hello");
+});
